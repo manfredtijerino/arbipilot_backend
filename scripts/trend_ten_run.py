@@ -66,9 +66,22 @@ SEVEN = TEN[3:]  # the coins nobody has opened
 MAY_END_EARLY = ("MATICUSDT",)
 
 # Each coin's measured spread, in percent, exactly as printed by
-# `spread_measure.py summary`. Filled in (and committed) after the 7 days of
-# measuring and before this script is run. Empty means: not measured yet.
-SPREAD_PERCENT: dict[str, str] = {}
+# `spread_measure.py summary` on the server on 2026-12-03 at 18:12 UTC
+# (7,937 samples per trading coin; the measuring was ended early by the
+# owner's decision, see the roadmap). Filled in and committed before this
+# script is run. MATICUSDT does not trade: it carries the largest of the others.
+SPREAD_PERCENT: dict[str, str] = {
+    "BTCUSDT": "0.00002",
+    "ETHUSDT": "0.00061",
+    "BNBUSDT": "0.00183",
+    "XRPUSDT": "0.01070",
+    "DOGEUSDT": "0.01733",
+    "ADAUSDT": "0.06871",
+    "SOLUSDT": "0.01405",
+    "MATICUSDT": "0.27652",
+    "DOTUSDT": "0.15389",
+    "SHIBUSDT": "0.27652",
+}
 LARGEST_SPREAD_PERCENT = Fraction(5)  # anything above is a typing mistake
 
 FIRST_MONTH = (2022, 10)  # October 2022: only the 20 earlier days

@@ -388,6 +388,23 @@ How "a candle on every day of October 2022" was checked without looking at a pri
 - *Started:* 2026-11-28 at 05:56:14 UTC, on the server, in `~/spread_measure` (script as committed in `87b7f6c`, checksum verified). It ends by itself on 2026-12-05 at 05:56 UTC. The owner allowed this as a one-time exception to "production only through `/deploy`", for this script only; the folder is removed afterwards. Just before, with his approval, the server got its 20 waiting updates and a restart, so no restart is pending during the week.
 - *Ended early: a change to the rule above, decided by the owner on 2026-12-03 and written here before any spread number was read and before any candle of the seven coins was downloaded.* The rule said 7 full days (10,080 minutes). The owner decided to stop the measuring on 2026-12-03, after about five and a half days, so that the test does not wait until 2026-12-05. What this changes: each coin's spread is the average of the samples collected up to the stop, about 7,900 minutes instead of 10,080; the measured days are Saturday 28 November to Thursday 3 December, so one full weekend and four working days are covered, and Friday is not. What it does not change: the ten coins, the rule, the costs, the pass mark, and that the run happens once. Why it is still honest: the length was changed without knowing any number it will produce, so it cannot have been chosen to help the result. Weakness, stated before the result: fewer samples, and no Friday. The exact stop time and each coin's number of samples are written with the result, as the rule already requires.
 
+**The ten measured spreads (read on 2026-12-03, written here and committed before any candle of the seven coins is downloaded and before the test is run).** The script was stopped by the owner on the server on 2026-12-03 at 18:12 UTC; its last sample is from 18:12:14 UTC. It ran 5 days, 12 hours and 16 minutes from 2026-11-28 05:56:14 UTC: 7,937 questions asked, 7,937 answered, no minute missed. `samples.csv` holds 71,433 lines (9 trading coins × 7,937). The numbers are exactly as `spread_measure.py summary` printed them:
+
+| Pair | Samples | Average spread |
+|---|---|---|
+| BTCUSDT | 7,937 | 0.00002% |
+| ETHUSDT | 7,937 | 0.00061% |
+| BNBUSDT | 7,937 | 0.00183% |
+| XRPUSDT | 7,937 | 0.01070% |
+| DOGEUSDT | 7,937 | 0.01733% |
+| ADAUSDT | 7,937 | 0.06871% |
+| SOLUSDT | 7,937 | 0.01405% |
+| MATICUSDT | 0 | 0.27652% (not trading: the largest of the others, by the rule) |
+| DOTUSDT | 7,937 | 0.15389% |
+| SHIBUSDT | 7,937 | 0.27652% |
+
+Every order of a coin pays half of its number, on top of the 0.1% fee and the 0.05% worse fill. They are filled into `SPREAD_PERCENT` in `scripts/trend_ten_run.py`.
+
 **Buy-and-hold, the thing to beat: the same ten coins, the same money, the same dates, the same costs.** On 1 November 2022, 7.20 USDT of each of the ten coins (72 USDT in all) is bought at that day's opening price; on 31 October 2026 it is sold at that day's close (a removed coin as above). Worst drop is measured for both as in stage 7b, each starting with 72 USDT.
 
 **The second, unseen-only run.** The same replay with the seven new coins only: 72 USDT, at most 3 trades open, rank order among the seven; buy-and-hold with 72 USDT split equally over the seven.
