@@ -46,7 +46,7 @@ From `docs/project-brief.md` §2. Each objective has a stage where it is built a
 | 4 | Connection checks | 7 | **Passed 2026-11-27.** Owner built the seven requests in his own Postman collection, ran them against development and approved. Branch `feature/connection-checks`. Still to prove at stage 12 with the mainnet keys: withdrawals off, IP lock, Spot only |
 | 5 | Market data | 3 | **Passed 2026-11-27.** Owner built the three requests in his own Postman collection, ran them against development and approved. One-hour stream run with a forced drop at minute 30: reconnected in 2 seconds, 712,817 messages, 0 unusable. Branch `feature/market-data`. Watched pairs are a placeholder (`MARKET_SYMBOLS`) until `OBJECTIVES.md` names them |
 | 6 | Risk limits and the risk engine | 1 | **Passed 2026-11-27.** Owner read the limits in Postman, confirmed they are his, and approved. Branch `feature/risk-engine`. The owner gave the limits himself in the session (the three documents of action 0 are not on the laptop): 8% per trade, 2% daily loss, 3 trades open, 1 per pair, 8 orders a minute, 300 USDT paper capital |
-| 7 | Strategy and honest paper fills | 1 | Blocked: needs owner action 0 |
+| 7 | Strategy and honest paper fills | 1 | **A strategy passed its test on 2026-12-03** (stage 7c: the trend rule on ten coins). Dropped before it: buy the dip (7a) and the trend rule on three coins (7b). Shared parts built and approved 2026-11-27. Still to build: the strategy loop, honest paper fills for it, `GET /signals` |
 | 8 | Order path and the kill switch | 5 | Not started |
 | 9 | AI judge and its budget | 3 | Not started |
 | 10 | Records and the scoreboard | 7 | Not started |
@@ -436,6 +436,35 @@ Every order of a coin pays half of its number, on top of the 0.1% fee and the 0.
 - *Unseen:* every candle of the seven new coins. They are chosen by a rule that does not look at them, with nothing left to tune, and condition (e) makes them carry the verdict alone.
 - *A limit that cannot be removed:* Claude Code and the owner both know roughly how the crypto market moved in these years. That is why the coins are picked by a fixed list and not by judgement.
 - *Truly unseen for everyone:* the future. A pass here must still run on paper for months before any real money.
+
+**Result (2026-12-03, run once, after commit `51abaef`): PASSED, all five conditions.** 72 USDT, 1 November 2022 to 31 October 2026, at the 0.1% fee, with each coin's measured spread. The full output is in `docs/trend-ten-result.txt`. MATICUSDT was removed from Binance during the period (last candle 10 September 2024).
+
+| | Trades | Wins | Profit | Worst drop | Profit without the best trade |
+|---|---|---|---|---|---|
+| Ten coins: buy-and-hold | 10 | 5 | +35.82 USDT | 65.1% | +15.84 USDT |
+| Ten coins: trend rule | 87 | 30 | +82.55 USDT | 38.2% | +7.69 USDT |
+| Seven new coins: buy-and-hold | 7 | 2 | +6.34 USDT | 74.6% | −13.46 USDT |
+| Seven new coins: trend rule | 82 | 31 | +80.49 USDT | 43.6% | +5.63 USDT |
+
+- (a) at least 20 trades in both runs: yes (87 and 82).
+- (b) ten coins, profit above zero: yes.
+- (c) ten coins, at least buy-and-hold's profit: yes (82.55 against 35.82), and its worst drop was smaller.
+- (d) ten coins, profit above zero without the best trade: yes, by 7.69 USDT.
+- (e) seven new coins alone, the same as (c): yes (80.49 against 6.34).
+
+By coin in the ten-coin run (trend rule, then buy-and-hold): BTC +34.52 / +19.98; ETH +6.95 / +3.10; BNB +13.50 / +8.31; XRP −13.56 / +12.17; DOGE +2.07 / −2.92; ADA −30.25 / −3.79; SOL +92.84 / +13.85; MATIC −2.27 / −4.19; DOT −17.84 / −6.17; SHIB −3.41 / −4.51.
+
+**What this pass does and does not show, written the same day:**
+
+- *One trade carries it.* The best single trade earned about 74.86 USDT of the 82.55. Without it the rule made +7.69 USDT in four years on 72 USDT. Condition (d) exists for exactly this and it held, but narrowly. Most of the profit is one coin, SOL (+92.84); six of the ten coins lost money under the rule.
+- *Wins are rare.* 30 of 87 trades won (34%). The rule loses small and often, and depends on catching a few large moves. Long losing stretches are normal for it.
+- *The limit of three open trades decided a lot.* 808 buy signals found no free place and were dropped. Which coins got the places follows the fixed rank order, largest first.
+- *The spread numbers hardly matter.* With double the spread the profit is +81.69 USDT.
+- *What was already known.* BTC, ETH and BNB in this period had been seen in stage 7b. The seven new coins had not, and condition (e) rests on them alone.
+- *The measuring was cut from 7 days to about 5.5,* decided before any number was read (above).
+- The hidden period has now been used for **2 of at most 3** ideas.
+
+**What follows (the rule written before the result):** the idea is built on plain rules, with no Claude judge, and must then prove itself on paper. Paper trading proves the machinery; with a few trades a month it cannot prove the profit for a long time. No real money before both.
 
 **After the result.** A fail means this idea is not built and not traded, and it is not retuned. A pass means it is built on plain rules and must then prove itself on paper, as above. Either way the hidden period has then been used for 2 of at most 3 ideas.
 
