@@ -459,11 +459,11 @@ PostgreSQL runs on **one Lightsail managed database** in Tokyo, the same region 
 
 | Database | Used by | User | Can be wiped? |
 |---|---|---|---|
-| `arbipilot_dev` | The development app on the laptop | `arbipilot_dev` | Yes, with the owner's approval |
-| `arbipilot_test` | Automated integration tests only | `arbipilot_dev` | Yes, tests do it freely |
-| `arbipilot_prod` | The production app on the server | `arbipilot_prod` | Never |
+| `arbipilot_dev` | The development app on the laptop | `arbipilot_dev_user` | Yes, with the owner's approval |
+| `arbipilot_test` | Automated integration tests only | `arbipilot_dev_user` | Yes, tests do it freely |
+| `arbipilot_prod` | The production app on the server | `arbipilot_prod_user` | Never |
 
-A fourth user, `arbipilot_readonly`, can only read `arbipilot_prod`. The owner uses it in pgAdmin, so he can look at production data without any chance of changing it. Each user can connect only to its own databases.
+The users were renamed on 2026-12-01 (owner decision) so that a user never has the same name as a database. A third user, `arbipilot_readonly`, can only read `arbipilot_prod`. The owner uses it in pgAdmin, so he can look at production data without any chance of changing it. Each user can connect only to its own databases.
 
 **Why one managed database for both (owner decision, 2026-11-11):**
 
@@ -494,7 +494,7 @@ A fourth user, `arbipilot_readonly`, can only read `arbipilot_prod`. The owner u
 | Host | The public endpoint | The same public endpoint |
 | Port | `5432` | `5432` |
 | Maintenance database | `arbipilot_dev` | `arbipilot_prod` |
-| Username | `arbipilot_dev` | `arbipilot_readonly` |
+| Username | `arbipilot_dev_user` | `arbipilot_readonly` |
 | Password | `POSTGRES_PASSWORD` in the laptop's `.env` | `PGADMIN_READONLY_PASSWORD` in the laptop's `.env` |
 | SSL mode | Require | Require |
 | Suggested colour | Green | Red |
