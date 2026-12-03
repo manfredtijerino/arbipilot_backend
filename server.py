@@ -6,7 +6,10 @@ Order (docs/project-brief.md section 6):
    stops before anything connects.
 2. Open the port, then check the database, Binance and the Claude API.
 3. Print the status lines. Each one is already true when it is printed.
-4. Stop with exit code 1 if the port, the database or Binance failed.
+4. If the port, the database or Binance failed:
+   - development: stop with exit code 1, so the error is seen at once;
+   - production: wait and try again (5 s, 10 s, 20 s ... up to 5 minutes),
+     with one Telegram message when the outage begins and one when it ends.
    A Claude API failure does not stop the app: it starts with new entries off.
 5. Tell the owner on Telegram, then serve the API.
 
@@ -18,14 +21,21 @@ import asyncio
 import logging
 import socket
 import sys
+from time import monotonic
 
 import uvicorn
 
 from config.database import dispose_engine
 from config.decisions import Decisions, DecisionsError, load_decisions
-from config.environment import GuardRailError
+from config.environment import GuardRailError, check_guard_rails
 from config.logging import setup_logging
-from config.server import FAILED, StartupReport, bind_port, create_app
+from config.server import (
+    FAILED,
+    StartupReport,
+    bind_port,
+    create_app,
+    retry_wait_seconds,
+)
 from config.settings import Settings, SettingsError, get_settings
 from services.integration_service import run_startup_checks
 from telegram_bot.alerts import TelegramCheckError, send_alert
@@ -42,16 +52,24 @@ def open_port(settings: Settings) -> tuple[socket.socket | None, str | None]:
         return None, f"{reason} (is another copy of the app running?)"
 
 
-async def notify_owner(settings: Settings, report: StartupReport) -> None:
-    """Send the startup result to Telegram. A Telegram problem never stops the app."""
+async def notify_owner(settings: Settings, text: str) -> bool:
+    """Send one message to Telegram. A Telegram problem never stops the app;
+    the answer says whether the message left."""
     try:
-        await send_alert(settings, report.telegram_text())
+        await send_alert(settings, text)
     except TelegramCheckError as exc:
         logger.warning("startup message not sent to Telegram: %s", exc)
+        return False
+    return True
 
 
-async def run(settings: Settings, decisions: Decisions | None = None) -> int:
-    """Start the app. Returns the process exit code."""
+async def wait(seconds: float) -> None:
+    """The pause between two tries."""
+    await asyncio.sleep(seconds)
+
+
+async def check_once(settings: Settings) -> tuple[socket.socket | None, StartupReport]:
+    """One try: open the port, run the checks, print the status lines."""
     sock, port_error = open_port(settings)
     report = StartupReport(
         settings=settings,
@@ -60,13 +78,49 @@ async def run(settings: Settings, decisions: Decisions | None = None) -> int:
     )
     for line in report.lines():
         print(line, flush=True)
-    await notify_owner(settings, report)
+    return sock, report
 
-    if report.fatal or sock is None:
+
+async def run(settings: Settings, decisions: Decisions | None = None) -> int:
+    """Start the app. Returns the process exit code."""
+    failed_tries = 0
+    outage_began = 0.0
+    outage_announced = False
+    while True:
+        sock, report = await check_once(settings)
+        if not report.fatal and sock is not None:
+            break
         if sock is not None:
             sock.close()
         await dispose_engine()
-        return 1
+        if not settings.is_production:
+            await notify_owner(settings, report.telegram_text())
+            return 1
+        # Production restarts a stopped app at once, so stopping here would
+        # become a loop with one message per restart. Stay alive instead.
+        if failed_tries == 0:
+            outage_began = monotonic()
+        failed_tries += 1
+        if not outage_announced:  # also tried again while Telegram itself is down
+            outage_announced = await notify_owner(settings, report.outage_text())
+        seconds = retry_wait_seconds(failed_tries)
+        logger.warning(
+            "startup failed tries=%d next_try_in_seconds=%d", failed_tries, seconds
+        )
+        await wait(seconds)
+        # The rules were checked when the settings were read. Time has passed
+        # since: live mode is confirmed for one UTC date only, so a start
+        # that waited past midnight must be refused, not served.
+        try:
+            check_guard_rails(settings)
+        except GuardRailError as exc:
+            print(f"{FAILED} Startup refused: {exc}", flush=True)
+            await notify_owner(settings, f"ArbiPilot stopped trying to start: {exc}")
+            return 1
+
+    await notify_owner(
+        settings, report.telegram_text(failed_tries, monotonic() - outage_began)
+    )
 
     app = create_app(settings, decisions)
     app.state.new_entries_enabled = report.claude_ok
