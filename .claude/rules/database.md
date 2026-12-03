@@ -9,7 +9,7 @@ paths:
 # Database
 
 - PostgreSQL runs on one Lightsail managed database holding `arbipilot_dev`, `arbipilot_test` and `arbipilot_prod`. Nothing runs locally.
-- Roles: `arbipilot_dev` (dev and test databases), `arbipilot_prod` (production database only), `arbipilot_readonly` (read-only on production, for the owner's pgAdmin). The master user is used only by `scripts/db_bootstrap.py`.
+- Roles: `arbipilot_dev_user` (dev and test databases), `arbipilot_prod_user` (production database only), `arbipilot_readonly` (read-only on production, for the owner's pgAdmin). The master user is used only by `scripts/db_bootstrap.py`.
 - All connections use TLS (`POSTGRES_SSLMODE=require` or stricter).
 - Every schema change is an Alembic migration in `database/migrations/`. Never change tables by hand, in pgAdmin, or with `create_all` outside tests.
 - Never edit a migration that has already been applied. Write a new one.
