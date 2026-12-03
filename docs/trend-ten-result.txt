@@ -1,0 +1,38 @@
+TEN-COIN TREND TEST, 2022-11-01 to 2026-10-31 (run once)
+rule: buy>20d high, sell<20d low; 24 USDT per trade, at most 3 open, 72 USDT
+spread used, in percent: BTCUSDT 0.00002, ETHUSDT 0.00061, BNBUSDT 0.00183, XRPUSDT 0.01070, DOGEUSDT 0.01733, ADAUSDT 0.06871, SOLUSDT 0.01405, MATICUSDT 0.27652, DOTUSDT 0.15389, SHIBUSDT 0.27652
+removed from Binance during the period: MATICUSDT (last candle 2024-09-10)
+
+TEN COINS
+buy-and-hold   trades=10   wins=5    profit@0.1%=+35.82 USDT     worst drop=65.1%  without best=+15.84 USDT     | reported only: @0.075%=+35.87 USDT, double spread=+35.79 USDT
+trend rule     trades=87   wins=30   profit@0.1%=+82.55 USDT     worst drop=38.2%  without best=+7.69 USDT      | reported only: @0.075%=+83.64 USDT, double spread=+81.69 USDT
+  buy signals dropped (no free place, or no candle): 808; sold at period end: 0; sold because the coin was removed: 0
+  BTCUSDT    trend rule:  18 trades, +34.52 USDT     buy-and-hold: +19.98 USDT
+  ETHUSDT    trend rule:  12 trades, +6.95 USDT      buy-and-hold: +3.10 USDT
+  BNBUSDT    trend rule:  16 trades, +13.50 USDT     buy-and-hold: +8.31 USDT
+  XRPUSDT    trend rule:   7 trades, -13.56 USDT     buy-and-hold: +12.17 USDT
+  DOGEUSDT   trend rule:   4 trades, +2.07 USDT      buy-and-hold: -2.92 USDT
+  ADAUSDT    trend rule:  10 trades, -30.25 USDT     buy-and-hold: -3.79 USDT
+  SOLUSDT    trend rule:   8 trades, +92.84 USDT     buy-and-hold: +13.85 USDT
+  MATICUSDT  trend rule:   5 trades, -2.27 USDT      buy-and-hold: -4.19 USDT
+  DOTUSDT    trend rule:   4 trades, -17.84 USDT     buy-and-hold: -6.17 USDT
+  SHIBUSDT   trend rule:   3 trades, -3.41 USDT      buy-and-hold: -4.51 USDT
+
+THE SEVEN NEW COINS ALONE
+buy-and-hold   trades=7    wins=2    profit@0.1%=+6.34 USDT      worst drop=74.6%  without best=-13.46 USDT     | reported only: @0.075%=+6.37 USDT, double spread=+6.30 USDT
+trend rule     trades=82   wins=31   profit@0.1%=+80.49 USDT     worst drop=43.6%  without best=+5.63 USDT      | reported only: @0.075%=+81.52 USDT, double spread=+78.86 USDT
+  buy signals dropped (no free place, or no candle): 374; sold at period end: 0; sold because the coin was removed: 0
+  XRPUSDT    trend rule:  15 trades, -15.42 USDT     buy-and-hold: +17.38 USDT
+  DOGEUSDT   trend rule:  13 trades, +10.41 USDT     buy-and-hold: -4.17 USDT
+  ADAUSDT    trend rule:  17 trades, -15.24 USDT     buy-and-hold: -5.41 USDT
+  SOLUSDT    trend rule:  16 trades, +119.30 USDT    buy-and-hold: +19.79 USDT
+  MATICUSDT  trend rule:   8 trades, +4.70 USDT      buy-and-hold: -5.99 USDT
+  DOTUSDT    trend rule:   6 trades, -24.61 USDT     buy-and-hold: -8.82 USDT
+  SHIBUSDT   trend rule:   7 trades, +1.35 USDT      buy-and-hold: -6.45 USDT
+
+(a) at least 20 trades in both runs: yes
+(b) ten coins: profit above zero: yes
+(c) ten coins: at least hold's profit, or half of it with half the drop: yes
+(d) ten coins: profit above zero without the best trade: yes
+(e) seven new coins alone: the same as (c): yes
+RESULT: PASS

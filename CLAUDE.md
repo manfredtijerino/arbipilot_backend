@@ -117,6 +117,7 @@ Never bury a manual step inside a long answer. Never assume he did it: verify, t
 - After changing `trading/`, `exchange/` or `ai/`, run the `trading-reviewer` subagent. After changing `api/`, `services/`, `config/` or `database/`, run the `security-reviewer` subagent. Fix every blocking issue.
 - Run `/preflight` before every commit. Never commit on red.
 - Branches: `main` is the stable version. Every feature gets its own branch, `feature/<name>`, made from an up-to-date `main`, and is merged back only after its checks pass. There is no `dev` branch.
+- Small pieces of work share one branch, each as its own commit (owner decision 2026-12-03): he makes every branch and pull request by hand, so do not propose a branch per small change.
 - The owner makes most commits and every push by hand, following `README.md` §2. When work is ready, tell him which files to add and suggest the commit message. Commit yourself only when he asks; never push.
 - The owner decides when `main` is updated, and merges through a pull request in GitHub's web page (decided 2026-11-23). Do not suggest local `git merge` commands. `main` must be up to date before any `/deploy`.
 - When you do commit, run `git add` and `git commit` as two separate commands; the secret hook cannot scan files staged in the same command.
@@ -124,6 +125,8 @@ Never bury a manual step inside a long answer. Never assume he did it: verify, t
 - Lesson (2026-11-16): HTTP libraries log full request addresses at INFO, and Telegram's address contains the bot token. `config/logging.py` quietens them and hides secrets in every line; call `setup_logging()` before any network call, and pipe a first run of new network code through a mask before showing its output.
 - Lesson (2026-11-23): in `database/migrations/env.py`, any query run before Alembic starts opens a transaction; without `connection.commit()` after it, the migration reports success and is thrown away. The integration test "database is at the latest migration" catches this.
 - Lesson (2026-11-27): `pkill -f "python server.py"` does not stop the app on this Mac (the process is named `Python`, capital P); a forgotten app kept port 3000 with old code and answered the owner's Postman tests. Start it with `& PID=$!`, stop it with `kill $PID`, and check `lsof -iTCP:3000 -sTCP:LISTEN` shows nothing before and after.
+- Lesson (2026-12-01): a command given to the owner with example text between its quotes was run as written, and the example became the development database password. When a command has no secret in it, write it complete so nothing needs replacing; when it must hold a secret, mark the part in capitals (`'REPLACE-THIS'`) and verify the result afterwards.
+- Lesson (2026-12-02): `POST /auth/password/forgot` answers 200 for any email. When no code arrives, compare the email with the `users` row first; the owner's Postman request bodies may hold a typed-out address instead of `{{email}}`.
 - When you learn a project-specific lesson, add one line here. Remove rules that no longer apply. Keep this file under 200 lines.
 
 ## Talking to the owner

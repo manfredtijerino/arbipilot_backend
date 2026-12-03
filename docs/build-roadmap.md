@@ -46,7 +46,7 @@ From `docs/project-brief.md` §2. Each objective has a stage where it is built a
 | 4 | Connection checks | 7 | **Passed 2026-11-27.** Owner built the seven requests in his own Postman collection, ran them against development and approved. Branch `feature/connection-checks`. Still to prove at stage 12 with the mainnet keys: withdrawals off, IP lock, Spot only |
 | 5 | Market data | 3 | **Passed 2026-11-27.** Owner built the three requests in his own Postman collection, ran them against development and approved. One-hour stream run with a forced drop at minute 30: reconnected in 2 seconds, 712,817 messages, 0 unusable. Branch `feature/market-data`. Watched pairs are a placeholder (`MARKET_SYMBOLS`) until `OBJECTIVES.md` names them |
 | 6 | Risk limits and the risk engine | 1 | **Passed 2026-11-27.** Owner read the limits in Postman, confirmed they are his, and approved. Branch `feature/risk-engine`. The owner gave the limits himself in the session (the three documents of action 0 are not on the laptop): 8% per trade, 2% daily loss, 3 trades open, 1 per pair, 8 orders a minute, 300 USDT paper capital |
-| 7 | Strategy and honest paper fills | 1 | Blocked: needs owner action 0 |
+| 7 | Strategy and honest paper fills | 1 | **A strategy passed its test on 2026-12-03** (stage 7c: the trend rule on ten coins). Dropped before it: buy the dip (7a) and the trend rule on three coins (7b). Shared parts built and approved 2026-11-27. Still to build: the strategy loop, honest paper fills for it, `GET /signals` |
 | 8 | Order path and the kill switch | 5 | Not started |
 | 9 | AI judge and its budget | 3 | Not started |
 | 10 | Records and the scoreboard | 7 | Not started |
@@ -386,6 +386,24 @@ How "a candle on every day of October 2022" was checked without looking at a pri
 - *A pair that does not trade on Binance any more* (no sample at all): it gets the **largest** average spread measured among the other pairs. This is the cautious choice: it can only make the bot's costs higher. Known before the first sample, from Binance's own pair list on 2026-11-27: MATICUSDT is not trading (status `BREAK`); the other nine are. Nothing else about any coin was looked at.
 
 - *Started:* 2026-11-28 at 05:56:14 UTC, on the server, in `~/spread_measure` (script as committed in `87b7f6c`, checksum verified). It ends by itself on 2026-12-05 at 05:56 UTC. The owner allowed this as a one-time exception to "production only through `/deploy`", for this script only; the folder is removed afterwards. Just before, with his approval, the server got its 20 waiting updates and a restart, so no restart is pending during the week.
+- *Ended early: a change to the rule above, decided by the owner on 2026-12-03 and written here before any spread number was read and before any candle of the seven coins was downloaded.* The rule said 7 full days (10,080 minutes). The owner decided to stop the measuring on 2026-12-03, after about five and a half days, so that the test does not wait until 2026-12-05. What this changes: each coin's spread is the average of the samples collected up to the stop, about 7,900 minutes instead of 10,080; the measured days are Saturday 28 November to Thursday 3 December, so one full weekend and four working days are covered, and Friday is not. What it does not change: the ten coins, the rule, the costs, the pass mark, and that the run happens once. Why it is still honest: the length was changed without knowing any number it will produce, so it cannot have been chosen to help the result. Weakness, stated before the result: fewer samples, and no Friday. The exact stop time and each coin's number of samples are written with the result, as the rule already requires.
+
+**The ten measured spreads (read on 2026-12-03, written here and committed before any candle of the seven coins is downloaded and before the test is run).** The script was stopped by the owner on the server on 2026-12-03 at 18:12 UTC; its last sample is from 18:12:14 UTC. It ran 5 days, 12 hours and 16 minutes from 2026-11-28 05:56:14 UTC: 7,937 questions asked, 7,937 answered, no minute missed. `samples.csv` holds 71,433 lines (9 trading coins × 7,937). The numbers are exactly as `spread_measure.py summary` printed them:
+
+| Pair | Samples | Average spread |
+|---|---|---|
+| BTCUSDT | 7,937 | 0.00002% |
+| ETHUSDT | 7,937 | 0.00061% |
+| BNBUSDT | 7,937 | 0.00183% |
+| XRPUSDT | 7,937 | 0.01070% |
+| DOGEUSDT | 7,937 | 0.01733% |
+| ADAUSDT | 7,937 | 0.06871% |
+| SOLUSDT | 7,937 | 0.01405% |
+| MATICUSDT | 0 | 0.27652% (not trading: the largest of the others, by the rule) |
+| DOTUSDT | 7,937 | 0.15389% |
+| SHIBUSDT | 7,937 | 0.27652% |
+
+Every order of a coin pays half of its number, on top of the 0.1% fee and the 0.05% worse fill. They are filled into `SPREAD_PERCENT` in `scripts/trend_ten_run.py`.
 
 **Buy-and-hold, the thing to beat: the same ten coins, the same money, the same dates, the same costs.** On 1 November 2022, 7.20 USDT of each of the ten coins (72 USDT in all) is bought at that day's opening price; on 31 October 2026 it is sold at that day's close (a removed coin as above). Worst drop is measured for both as in stage 7b, each starting with 72 USDT.
 
@@ -418,6 +436,35 @@ How "a candle on every day of October 2022" was checked without looking at a pri
 - *Unseen:* every candle of the seven new coins. They are chosen by a rule that does not look at them, with nothing left to tune, and condition (e) makes them carry the verdict alone.
 - *A limit that cannot be removed:* Claude Code and the owner both know roughly how the crypto market moved in these years. That is why the coins are picked by a fixed list and not by judgement.
 - *Truly unseen for everyone:* the future. A pass here must still run on paper for months before any real money.
+
+**Result (2026-12-03, run once, after commit `51abaef`): PASSED, all five conditions.** 72 USDT, 1 November 2022 to 31 October 2026, at the 0.1% fee, with each coin's measured spread. The full output is in `docs/trend-ten-result.txt`. MATICUSDT was removed from Binance during the period (last candle 10 September 2024).
+
+| | Trades | Wins | Profit | Worst drop | Profit without the best trade |
+|---|---|---|---|---|---|
+| Ten coins: buy-and-hold | 10 | 5 | +35.82 USDT | 65.1% | +15.84 USDT |
+| Ten coins: trend rule | 87 | 30 | +82.55 USDT | 38.2% | +7.69 USDT |
+| Seven new coins: buy-and-hold | 7 | 2 | +6.34 USDT | 74.6% | −13.46 USDT |
+| Seven new coins: trend rule | 82 | 31 | +80.49 USDT | 43.6% | +5.63 USDT |
+
+- (a) at least 20 trades in both runs: yes (87 and 82).
+- (b) ten coins, profit above zero: yes.
+- (c) ten coins, at least buy-and-hold's profit: yes (82.55 against 35.82), and its worst drop was smaller.
+- (d) ten coins, profit above zero without the best trade: yes, by 7.69 USDT.
+- (e) seven new coins alone, the same as (c): yes (80.49 against 6.34).
+
+By coin in the ten-coin run (trend rule, then buy-and-hold): BTC +34.52 / +19.98; ETH +6.95 / +3.10; BNB +13.50 / +8.31; XRP −13.56 / +12.17; DOGE +2.07 / −2.92; ADA −30.25 / −3.79; SOL +92.84 / +13.85; MATIC −2.27 / −4.19; DOT −17.84 / −6.17; SHIB −3.41 / −4.51.
+
+**What this pass does and does not show, written the same day:**
+
+- *One trade carries it.* The best single trade earned about 74.86 USDT of the 82.55. Without it the rule made +7.69 USDT in four years on 72 USDT. Condition (d) exists for exactly this and it held, but narrowly. Most of the profit is one coin, SOL (+92.84); six of the ten coins lost money under the rule.
+- *Wins are rare.* 30 of 87 trades won (34%). The rule loses small and often, and depends on catching a few large moves. Long losing stretches are normal for it.
+- *The limit of three open trades decided a lot.* 808 buy signals found no free place and were dropped. Which coins got the places follows the fixed rank order, largest first.
+- *The spread numbers hardly matter.* With double the spread the profit is +81.69 USDT.
+- *What was already known.* BTC, ETH and BNB in this period had been seen in stage 7b. The seven new coins had not, and condition (e) rests on them alone.
+- *The measuring was cut from 7 days to about 5.5,* decided before any number was read (above).
+- The hidden period has now been used for **2 of at most 3** ideas.
+
+**What follows (the rule written before the result):** the idea is built on plain rules, with no Claude judge, and must then prove itself on paper. Paper trading proves the machinery; with a few trades a month it cannot prove the profit for a long time. No real money before both.
 
 **After the result.** A fail means this idea is not built and not traded, and it is not retuned. A pass means it is built on plain rules and must then prove itself on paper, as above. Either way the hidden period has then been used for 2 of at most 3 ideas.
 
@@ -465,6 +512,11 @@ How "a candle on every day of October 2022" was checked without looking at a pri
   - **Daily report on Telegram, in simple words.** Once a day: the day's trades, the day's profit or loss after fees, what the account is worth, the result since the start next to "just held", whether anything is paused, and whether the machine is healthy. The numbers come from the scoreboard, never from the AI's memory; the AI only words them. When the AI is unavailable or over budget, a plain fixed-format report is sent instead.
   - **Chat with the bot on Telegram.** The owner asks a question and Claude answers from the real records, through a few read-only tools given to it directly (wallet, positions, fills and trades, daily results, risk state, events). No MCP server for now: the bot is our own program, so direct tools do the same with fewer parts; MCP can be added later if the owner wants to ask from the Claude app.
   - **Safety rules for both:** only the owner's Telegram account is answered, everyone else is ignored; the chat is read-only and has no tool that places, cancels or changes an order, changes a limit, or changes the trading mode; no secret is ever sent; every call counts against the AI daily budget, with its own cap so chatting can never use up the judge's budget; text coming from Telegram is treated as a question, never as an instruction to the app. It explains what happened; it does not predict prices.
+  - **Added by the owner on 2026-12-03:**
+    - **Trade alerts on Telegram.** One message when the bot buys, one when it sells (coin, price, size, and on a sale the profit or loss after fees), and one when trading is paused by the daily-loss limit. Fixed wording from the records, no AI needed, so they cost nothing and work when the AI is down. Built with the strategy loop, so they exist from the first day of paper trading.
+    - **Price questions in the chat.** Two more read-only tools: the current price of a pair, and its daily closes over the last days (for "what is the price of Bitcoin, and its average over the past 6 days?"). Averages are calculated by the tool, never by the AI.
+    - **What the AI is here:** an analyst that words the daily report and answers questions from the real records. It is not the stage 9 judge that approves or refuses each trade; the trend rule is plain rules. It reports results next to "just held" and says when the numbers are too few to conclude anything; it does not decide to change the strategy. That stays the owner's decision, by the pre-registered tests.
+    - **Order of building (owner's priority: production paper trading as soon as possible):** strategy loop with trade alerts, then the first deploy in shadow mode, then the scoreboard numbers, the daily report and the chat, deployed when ready. Trades are recorded from the first day, so nothing is lost by building the report after the deploy.
   - **Gate for these:** the owner receives a daily report and checks two of its numbers against `GET /performance/daily`; he asks one question about a real trade and checks the answer against Postman; a message from another Telegram account gets no answer; a test shows the chat has no tool that changes anything.
 
 ### Stage 11: Testnet run
@@ -487,6 +539,7 @@ How "a candle on every day of October 2022" was checked without looking at a pri
   - A stranger who knows the owner's email can still slow the owner down: keep login at the 15-minute wait, use up the three reset codes an hour. A limit per caller address in front of `/auth` fixes this and must exist before the API is reachable from the internet (pre-live bundle, with HTTPS).
 - **Start-up back-off, built 2026-12-03 on `feature/startup-backoff` (brief §6), proven by tests only until this stage:** in production a failed start (port, database or Binance) no longer stops the app. It waits 5 s, 10 s, 20 s ... up to 5 minutes and tries again, with one Telegram message when the outage begins and one when it ends; the rules of `config/environment.py` are checked again before every new try, so a live start that waited past its confirmed date is refused. Development is unchanged: it stops at once. To prove here for real: stop the database user's access or block Binance on purpose, see one message, restore, see the second.
   - Left open by its security review, to handle with the Docker setup: (1) Python as the container's first process ignores Docker's stop signal while it waits, so `docker stop` during an outage takes the 10-second grace period: use `init: true` in the compose file or install a handler; (2) the "running again" message is tried once, so one Telegram hiccup loses it; (3) an unplanned error during a try still ends the process, and Docker's restart then sends a new outage message per restart; (4) the outage message describes the first failed try only.
+- **Secrets removed where a log line is made, built 2026-12-03 (`config/logging.py`):** every destination of the logs gets a cleaned line, not only the terminal. Before a second destination is added (a log file here, `GET /system/logs` at stage 11): if logs become structured (JSON with separate fields), each field must be cleaned too; today only the text, the error details and the stack are.
 - **After the first two or three deploys by hand (owner decision 2026-11-28): a deploy robot started by a release tag.** A GitHub Actions workflow that runs when the owner pushes a tag `release-YYYYMMDD-N` (or presses "Run" on GitHub): it runs the checks, gets that tag on the server, applies the migrations, restarts `app` and runs the deploy checks, then reports pass or fail. Never started by a merge into `main`: most merges are documents and tests, and a restart with open trades is the owner's decision. It needs its own deploy-only server key stored as a GitHub secret, a stop before a migration that drops or changes a column, and a new wording of hard rule 8 ("production only through `/deploy`"). To check first: whether GitHub's "approve before it runs" is included in the owner's plan for a private repository.
 - **This gate is the end of the backend build.** After it, the frontend may start.
 
