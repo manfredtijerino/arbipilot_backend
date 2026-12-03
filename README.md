@@ -88,6 +88,8 @@ git switch -c feature/login
 
 - **Example names:** `feature/foundation`, `feature/login`, `feature/risk-engine`.
 - **Check:** `git status` says `On branch feature/login`.
+- **Other spellings I may see online:** `git checkout -b feature/login` is the old way of writing `git switch -c feature/login`; both do the same. `git branch -c` is something else (it copies a branch and leaves me standing where I was) and is not used here. `git branch -b` does not exist.
+- **Small things share one branch.** I do not make a branch for every small change: several small pieces of work go on one branch, each saved separately.
 
 2.5) The whole loop for one feature
 
@@ -100,6 +102,7 @@ git switch -c feature/login
 | 5 | Merge into main, on GitHub | Click **Compare & pull request**, **Create pull request**, **Merge pull request** |
 | 6 | Update my laptop | `git switch main` then `git pull` |
 | 7 | Delete the finished branch | `git branch -d feature/login` |
+| 8 | Delete it on GitHub too, then tidy my laptop's list | **Delete branch** button on the pull request page, then `git fetch --prune` |
 
 - **Why step 5 is on GitHub:** the pull request page shows exactly what will change in `main` before I click Merge.
 - **Only merge when tested:** tests are green and my Postman requests pass. **Because** `main` must always work.
@@ -129,7 +132,8 @@ git switch -c feature/login
 
 2.9) Good to know
 
-- This project pushes as my personal account through the address `github.com-personal` (set on 2026-11-12). Check with `git remote -v`.
+- This project pushes to `https://github.com/manfredtijerino/arbipilot_backend.git` (since the laptop was reset on 2026-11-30; before that it used the address `github.com-personal`). Check with `git remote -v`.
+- `git branch -d` only deletes a branch whose work is already in `main`; otherwise it refuses, so it cannot lose work. `git fetch --prune` only removes names of GitHub branches that no longer exist; it never touches my files or my own branches.
 - Claude Code has an automatic check that blocks secrets in its own commits. It does not see commits I type myself, so the second `git status` in 2.1 is my check.
 - Error `src refspec main does not match any` means "there are no commits yet", so there is nothing to push.
 
