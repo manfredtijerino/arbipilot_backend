@@ -33,6 +33,26 @@ logger = logging.getLogger(__name__)
 OK = "✔"
 FAILED = "✖"
 
+# Production only: after a failed start the app waits and tries again by
+# itself. The wait doubles each time and stops growing at five minutes.
+RETRY_FIRST_SECONDS = 5
+RETRY_LONGEST_SECONDS = 300
+
+
+def retry_wait_seconds(failed_tries: int) -> int:
+    """Seconds to wait after this many failed tries in a row: 5, 10, 20 ... 300."""
+    doublings = min(max(failed_tries, 1) - 1, 20)
+    return min(RETRY_FIRST_SECONDS * 2**doublings, RETRY_LONGEST_SECONDS)
+
+
+def _outage_length(failed_tries: int, seconds: float) -> str:
+    """For the owner's message: "3 failed tries, about 2 minutes"."""
+    tries = "1 failed try" if failed_tries == 1 else f"{failed_tries} failed tries"
+    minutes = round(seconds / 60)
+    if minutes < 1:
+        return f"{tries}, under a minute"
+    return f"{tries}, about {minutes} minute{'s' if minutes != 1 else ''}"
+
 
 def server_host(settings: Settings) -> str:
     """Development listens on the laptop only. The container listens on all of
@@ -200,12 +220,28 @@ class StartupReport:
             lines.append(f"Live confirmed for: {self.settings.live_confirm.strip()}")
         return lines
 
-    def telegram_text(self) -> str:
-        """The same lines for the owner's Telegram, with the outcome on top."""
+    def telegram_text(self, failed_tries: int = 0, outage_seconds: float = 0) -> str:
+        """The same lines for the owner's Telegram, with the outcome on top.
+
+        `failed_tries` above zero means this start ends an outage: the
+        headline then says how long it lasted."""
         if self.fatal:
             headline = "ArbiPilot did NOT start"
-        elif not self.claude_ok:
-            headline = "ArbiPilot started - new entries are DISABLED (Claude API down)"
         else:
             headline = "ArbiPilot started"
+            if failed_tries:
+                length = _outage_length(failed_tries, outage_seconds)
+                headline += f" after an outage ({length})"
+            if not self.claude_ok:
+                headline += " - new entries are DISABLED (Claude API down)"
         return "\n".join([headline, *self.lines()])
+
+    def outage_text(self) -> str:
+        """The one message that opens an outage (production only)."""
+        return "\n".join(
+            [
+                "ArbiPilot cannot start - it keeps trying by itself",
+                *self.lines(),
+                "The next message comes when it is running again.",
+            ]
+        )
